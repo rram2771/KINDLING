@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#ECE4D3" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<title>Kindling — a spark journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --parchment:#ECE4D3;
+    --parchment-deep:#DFD3B9;
+    --ink:#2B2721;
+    --ink-soft:#665F51;
+    --mist-teal:#5E7C7E;
+    --mist-teal-deep:#3D5859;
+    --dawn-clay:#C97956;
+    --dawn-clay-deep:#A65B3D;
+    --moss:#5C6B45;
+    --ember:#B6863A;
+    --line:rgba(43,39,33,0.14);
+    --card-shadow: 0 18px 40px -22px rgba(43,39,33,0.45);
+    --surface: rgba(255,255,255,0.55);
+    --surface-input: rgba(255,255,255,0.6);
+    --surface-soft: rgba(255,255,255,0.5);
+    --tabbar-bg: rgba(236,228,211,0.92);
+    --overlay: rgba(43,39,33,0.45);
+    --hero-glow: rgba(255,255,255,0.5);
+    --spinner-track: rgba(43,39,33,0.25);
+    --toast-bg:#2B2721; --toast-fg:#F7F2E7;
+    color-scheme: light;
+  }
+  html[data-theme="dark"]{
+    --parchment:#161310;
+    --parchment-deep:#0E0C0A;
+    --ink:#EDE6D8;
+    --ink-soft:#B3A996;
+    --mist-teal:#7DA0A1;
+    --mist-teal-deep:#4E7273;
+    --dawn-clay:#D98F68;
+    --dawn-clay-deep:#E3A67D;
+    --moss:#8CA168;
+    --ember:#D2A356;
+    --line:rgba(255,255,255,0.13);
+    --card-shadow: 0 18px 40px -22px rgba(0,0,0,0.6);
+    --surface: rgba(255,255,255,0.055);
+    --surface-input: rgba(255,255,255,0.07);
+    --surface-soft: rgba(255,255,255,0.07);
+    --tabbar-bg: rgba(14,12,10,0.88);
+    --overlay: rgba(0,0,0,0.6);
+    --hero-glow: rgba(255,255,255,0.04);
+    --spinner-track: rgba(255,255,255,0.18);
+    --toast-bg:#3A342C; --toast-fg:#F7F2E7;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--parchment);
+    color:var(--ink);
+    overscroll-behavior-y:none;
+  }
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    background:
+      radial-gradient(120% 60% at 50% -10%, var(--hero-glow), transparent 60%),
+      var(--parchment);
+  }
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 20px 8px;
+  }
+  .brand{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:19px;
+    letter-spacing:0.01em;
+  }
+  .brand em{font-style:italic; color:var(--dawn-clay-deep); font-weight:500;}
+  .icon-btn{
+    width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--line); background:var(--surface-soft);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink-soft); cursor:pointer;
+  }
+  main{ flex:1; padding:8px 18px 100px; }
+  .view{ display:none; animation:fade .35s ease; }
+  .view.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  /* ---------- Today: hero mountain scene ---------- */
+  .hero{
+    position:relative;
+    border-radius:28px;
+    overflow:hidden;
+    height:360px;
+    box-shadow:var(--card-shadow);
+    margin-top:6px;
+  }
+  .hero svg{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .hero-content{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding:26px 24px 24px;
+    color:#F7F2E7;
+  }
+  .hero-eyebrow{
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    opacity:0.85; margin-bottom:10px; font-weight:600;
+  }
+  .hero-quote{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:500;
+    font-size:23px; line-height:1.32; text-shadow:0 2px 18px rgba(0,0,0,0.25);
+  }
+  .hero-source{
+    margin-top:12px; font-size:13px; opacity:0.85; font-weight:500;
+  }
+  .hero-actions{
+    display:flex; gap:10px; margin-top:20px;
+  }
+  .btn{
+    border:none; cursor:pointer; font-family:'Inter',sans-serif;
+    font-weight:600; font-size:14px; border-radius:999px;
+    padding:12px 18px; display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .btn:active{ transform:scale(0.96); }
+  .btn-light{ background:rgba(247,242,231,0.92); color:#2B2721; }
+  .btn-ghost{ background:rgba(43,39,33,0.28); color:#F7F2E7; backdrop-filter:blur(6px); }
+  .btn-primary{ background:var(--dawn-clay-deep); color:#fff; }
+  .btn-outline{ background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn-block{ width:100%; justify-content:center; }
+  .btn[disabled]{ opacity:0.55; pointer-events:none; }
+
+  .section-label{
+    font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-soft); font-weight:600; margin:26px 2px 10px;
+  }
+
+  .mini-row{ display:flex; gap:10px; }
+  .mini-card{
+    flex:1; background:var(--surface); border:1px solid var(--line);
+    border-radius:16px; padding:14px; text-align:center;
+  }
+  .mini-num{ font-family:'Fraunces',serif; font-size:22px; font-weight:600; }
+  .mini-lbl{ font-size:11px; color:var(--ink-soft); margin-top:2px; }
+
+  /* ---------- Reflect ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:var(--overlay);
+    display:none; z-index:20; backdrop-filter:blur(2px);
+  }
+  .sheet-backdrop.active{ display:block; animation:fade .2s ease; }
+  .sheet{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%);
+    width:100%; max-width:480px; background:var(--parchment);
+    border-radius:26px 26px 0 0; box-shadow:0 -20px 50px rgba(0,0,0,0.3);
+    padding:22px 22px calc(24px + env(safe-area-inset-bottom));
+    z-index:21; display:none; max-height:88vh; overflow-y:auto;
+  }
+  .sheet.active{ display:block; animation:slideup .28s ease; }
+  @keyframes slideup{ from{ transform:translate(-50%, 40px); opacity:0;} to{ transform:translate(-50%,0); opacity:1;} }
+  .sheet-handle{ width:40px; height:4px; background:var(--line); border-radius:4px; margin:0 auto 16px; }
+  .prompt-text{
+    font-family:'Fraunces',serif; font-weight:500; font-size:19px; line-height:1.4;
+    margin-bottom:16px;
+  }
+  textarea{
+    width:100%; min-height:150px; resize:vertical; border-radius:16px;
+    border:1px solid var(--line); background:var(--surface-input);
+    padding:14px; font-family:'Inter',sans-serif; font-size:15px; color:var(--ink);
+    line-height:1.5;
+  }
+  textarea:focus{ outline:2px solid var(--mist-teal); outline-offset:1px; }
+  input[type=text], input[type=password]{
+    width:100%; border-radius:12px; border:1px solid var(--line);
+    background:var(--surface-input); padding:12px 14px; font-size:14px;
+    font-family:'Inter',sans-serif; color:var(--ink); margin-bottom:4px;
+  }
+  input[type=text]:focus, input[type=password]:focus{ outline:2px solid var(--mist-teal); outline-offset:1px; }
+  label{ font-size:12px; font-weight:600; color:var(--ink-soft); display:block; margin:14px 0 6px; }
+  .sheet-actions{ display:flex; gap:10px; margin-top:18px; }
+
+  /* ---------- Profile gate ---------- */
+  .gate-overlay{
+    position:fixed; inset:0; background:var(--parchment); z-index:60;
+    display:none; align-items:center; justify-content:center; padding:28px 22px;
+    overflow-y:auto;
+  }
+  .gate-overlay.active{ display:flex; }
+  .gate-card{ width:100%; max-width:380px; text-align:center; }
+  .gate-title{ font-family:'Fraunces',serif; font-weight:600; font-size:22px; margin-bottom:8px; color:var(--ink); }
+  .gate-sub{ color:var(--ink-soft); font-size:13.5px; margin-bottom:20px; line-height:1.5; }
+  .gate-card label{ text-align:left; }
+  .gate-card input{ text-align:left; }
+  .profile-row{
+    display:flex; align-items:center; gap:12px; padding:14px; border:1px solid var(--line);
+    border-radius:14px; margin-bottom:10px; cursor:pointer; background:var(--surface);
+    text-align:left; width:100%; font-family:'Inter',sans-serif;
+  }
+  .profile-row:active{ transform:scale(0.98); }
+  .profile-avatar{
+    width:38px; height:38px; border-radius:50%; background:var(--dawn-clay-deep); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; flex:none;
+  }
+  .profile-name{ font-weight:600; font-size:15px; color:var(--ink); }
+  .profile-meta{ font-size:11.5px; color:var(--ink-soft); }
+  .gate-error{ color:#C24A3F; font-size:13px; margin-top:6px; min-height:18px; text-align:left; }
+
+  /* ---------- Journal list ---------- */
+  .entry{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:18px; padding:16px; margin-bottom:12px;
+  }
+  .entry-date{ font-size:11px; color:var(--ink-soft); font-weight:600; letter-spacing:0.04em; text-transform:uppercase;}
+  .entry-spark{ font-family:'Fraunces',serif; font-style:italic; font-size:15px; margin:6px 0 10px; color:var(--dawn-clay-deep); }
+  .entry-body{ font-size:14.5px; line-height:1.55; color:var(--ink); white-space:pre-wrap; }
+  .entry-del{ float:right; background:none; border:none; color:var(--ink-soft); cursor:pointer; font-size:12px; }
+  .empty{
+    text-align:center; padding:50px 20px; color:var(--ink-soft);
+  }
+  .empty svg{ margin-bottom:14px; opacity:0.5; }
+
+  /* ---------- Add spark ---------- */
+  .field-card{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:18px; padding:18px; margin-top:10px;
+  }
+  .toast{
+    position:fixed; left:50%; bottom:100px; transform:translateX(-50%) translateY(20px);
+    background:var(--toast-bg); color:var(--toast-fg); padding:11px 18px; border-radius:999px; border:1px solid var(--line);
+    font-size:13px; font-weight:500; opacity:0; pointer-events:none; z-index:30;
+    transition:all .25s ease; max-width:88%; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- Library ---------- */
+  .chip-row{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 14px; }
+  .chip{
+    flex:none; padding:7px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface-soft); font-size:12.5px; font-weight:600; color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .chip.active{ background:var(--ink); color:var(--parchment); border-color:var(--ink); }
+  .spark-row{
+    display:flex; gap:12px; padding:14px 4px; border-bottom:1px solid var(--line);
+    align-items:flex-start;
+  }
+  .spark-dot{ width:8px; height:8px; border-radius:50%; margin-top:7px; flex:none; }
+  .spark-txt{ font-size:14px; line-height:1.45; }
+  .spark-src{ font-size:11.5px; color:var(--ink-soft); margin-top:4px; }
+
+  /* ---------- Nav ---------- */
+  nav.tabbar{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%);
+    width:100%; max-width:480px; background:var(--tabbar-bg);
+    backdrop-filter:blur(10px); border-top:1px solid var(--line);
+    display:flex; padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    z-index:10;
+  }
+  .tab{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;
+    background:none; border:none; cursor:pointer; color:var(--ink-soft);
+    padding:6px 0; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:600;
+  }
+  .tab.active{ color:var(--dawn-clay-deep); }
+  .spinner{
+    width:16px; height:16px; border-radius:50%;
+    border:2px solid rgba(255,255,255,0.4); border-top-color:#fff;
+    animation:spin .7s linear infinite; display:inline-block;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .muted{ color:var(--ink-soft); font-size:13px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">Kindling <em>· journal</em><span id="activeProfileName" style="display:block; font-size:11px; font-weight:500; color:var(--ink-soft); font-family:'Inter',sans-serif; font-style:normal;"></span></div>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="profileBtn" title="Switch profile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" title="Toggle dark mode">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="icon-btn" id="resetBtn" title="Reset local data">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="gate-overlay" id="gateOverlay">
+    <div class="gate-card" id="gateCard"></div>
+  </div>
+
+  <main>
+
+    <!-- TODAY -->
+    <section class="view active" id="view-today">
+      <div class="hero" id="heroScene">
+        <svg id="heroSvg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice"></svg>
+        <div class="hero-content">
+          <div class="hero-eyebrow" id="heroTime">Morning spark</div>
+          <div class="hero-quote" id="heroQuote">Loading your first spark…</div>
+          <div class="hero-source" id="heroSource"></div>
+          <div class="hero-actions">
+            <button class="btn btn-light" id="reflectBtn">Reflect on this</button>
+            <button class="btn btn-ghost" id="newSparkBtn">New spark</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-row" style="margin-top:16px;">
+        <div class="mini-card"><div class="mini-num" id="statSparks">0</div><div class="mini-lbl">sparks kept</div></div>
+        <div class="mini-card"><div class="mini-num" id="statEntries">0</div><div class="mini-lbl">reflections</div></div>
+        <div class="mini-card"><div class="mini-num" id="statStreak">0</div><div class="mini-lbl">day streak</div></div>
+      </div>
+
+      <div class="section-label">From your Journal folder</div>
+      <p class="muted" style="margin-top:0;">Ask me in chat any time — "pull new sparks from my journal" — and paste what I give you into <strong>Add → Import sparks</strong>.</p>
+    </section>
+
+    <!-- JOURNAL -->
+    <section class="view" id="view-journal">
+      <div class="section-label">Backup &amp; sync devices</div>
+      <div class="field-card" style="margin-top:0;">
+        <p class="muted" style="margin-top:0;">This device's storage is its own — nothing here syncs to another phone or browser automatically. Export a backup file and import it on another device to carry your sparks and reflections over, or just to keep a safe copy.</p>
+        <div class="mini-row">
+          <button class="btn btn-primary" id="exportBackupBtn" style="flex:1;">Share / export backup (.json)</button>
+          <button class="btn btn-outline" id="importBackupBtn" style="flex:1;">Import backup</button>
+        </div>
+        <input type="file" id="importBackupFile" accept="application/json,.json" style="display:none;" />
+      </div>
+
+      <div class="section-label">Your reflections</div>
+      <div class="mini-row" style="margin-bottom:14px;">
+        <button class="btn btn-outline btn-block" id="downloadJournalBtn">Share / download .md</button>
+      </div>
+      <div id="entryList"></div>
+    </section>
+
+    <!-- ADD -->
+    <section class="view" id="view-add">
+      <div class="section-label">Plant a new spark</div>
+      <div class="field-card">
+        <label for="addText">The line, teaching, or idea</label>
+        <textarea id="addText" placeholder="Something you read, heard, or noticed today…" style="min-height:110px;"></textarea>
+        <label for="addSource">Source <span style="font-weight:400;">(optional)</span></label>
+        <input type="text" id="addSource" placeholder="Book, person, or “me”" />
+        <div class="sheet-actions">
+          <button class="btn btn-primary btn-block" id="saveSparkBtn">Save spark</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:14px;">Saved locally right away, no network needed.</p>
+
+      <div class="section-label">Import sparks</div>
+      <div class="field-card">
+        <p class="muted" style="margin-top:0;">Paste sparks below — one per line as <code>text | source | category</code>, or paste a full Kindle "My Clippings.txt" export and it'll be parsed automatically.</p>
+        <label for="importText">Sparks or Kindle clippings</label>
+        <textarea id="importText" placeholder="Sit with your fear until it stops fighting you back. | Shakti Rising | books
+We're dying a little every day, not just at the end. | How to Think Like a Roman Emperor | books
+
+— or paste your Kindle My Clippings.txt content directly —"></textarea>
+        <div class="sheet-actions">
+          <button class="btn btn-primary btn-block" id="importBtn">Import these sparks</button>
+        </div>
+        <p class="muted" style="margin-top:10px;">Kindle: on your device, look for <code>My Clippings.txt</code> in the Kindle's internal storage when plugged into a computer — or export highlights from <a href="https://read.amazon.com/notebook" target="_blank" rel="noopener">read.amazon.com/notebook</a> and paste them here as plain text.</p>
+      </div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section class="view" id="view-library">
+      <div class="section-label">All sparks</div>
+      <div class="chip-row" id="chipRow"></div>
+      <div id="libraryList"></div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      Today
+    </button>
+    <button class="tab" data-view="journal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      Journal
+    </button>
+    <button class="tab" data-view="add">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      Add
+    </button>
+    <button class="tab" data-view="library">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h8.5L20 7.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 3v5h5"/></svg>
+      Library
+    </button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="reflectSheet">
+    <div class="sheet-handle"></div>
+    <div class="hero-eyebrow" style="color:var(--ink-soft);">Expand on this spark</div>
+    <div class="prompt-text" id="promptText">…</div>
+    <div class="prompt-text" id="followupText" style="display:none; font-size:15px; color:var(--ink-soft); font-style:italic; margin-top:-8px;"></div>
+    <textarea id="reflectText" placeholder="Write freely. No one is grading this."></textarea>
+    <button class="btn btn-outline btn-block" id="expandBtn" style="margin-top:10px;">
+      <span id="expandLabel">Help me expand on this</span>
+    </button>
+    <div class="sheet-actions">
+      <button class="btn btn-outline" id="closeSheetBtn">Not now</button>
+      <button class="btn btn-primary btn-block" id="saveEntryBtn">Save reflection</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- storage helpers ---------------- */
+  const K_SPARKS = "sparks";
+  const K_ENTRIES = "entries";
+  const K_META = "meta";
+
+  // Three tiers, tried in order and cached once determined:
+  //  1. window.storage  — only exists inside Claude's artifact preview.
+  //  2. localStorage    — the real persistence for a standalone deployed site;
+  //                       this is what actually survives closing/reopening the app.
+  //  3. in-memory       — last resort (e.g. private browsing blocking storage);
+  //                       lost the moment the page reloads.
+  let storageMode = null; // "claude" | "local" | "memory"
+  let warnedFallback = false;
+  const memStore = {};
+
+  async function checkStorage(){
+    if(storageMode !== null) return storageMode;
+
+    try{
+      if(window.storage && typeof window.storage.set === "function"){
+        const probeKey = "kindling:__probe";
+        await window.storage.set(probeKey, "1", false);
+        const r = await window.storage.get(probeKey, false);
+        if(r && r.value === "1"){ storageMode = "claude"; return storageMode; }
+      }
+    }catch(e){ /* fall through to localStorage */ }
+
+    try{
+      const probeKey = "kindling:__probe";
+      localStorage.setItem(probeKey, "1");
+      const ok = localStorage.getItem(probeKey) === "1";
+      localStorage.removeItem(probeKey);
+      if(ok){ storageMode = "local"; return storageMode; }
+    }catch(e){ /* fall through to memory, e.g. storage blocked entirely */ }
+
+    storageMode = "memory";
+    return storageMode;
+  }
+
+  /* Raw, non-profile-namespaced string storage. Used for profile metadata
+     (names, salts — never the journal content itself) and for reading
+     legacy pre-profile data during migration. */
+  async function rawGetString(key){
+    const mode = await checkStorage();
+    if(mode === "memory"){
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+    }
+    if(mode === "local"){
+      try{ return localStorage.getItem(key); }catch(e){ return null; }
+    }
+    try{
+      const r = await window.storage.get(key, false);
+      return r && r.value != null ? r.value : null;
+    }catch(e){ return null; }
+  }
+
+  async function rawSetString(key, str){
+    const mode = await checkStorage();
+    memStore[key] = str;
+    if(mode === "memory"){
+      if(!warnedFallback){
+        warnedFallback = true;
+        showToast("Saving for this session only — your browser is blocking storage (e.g. private browsing).");
+      }
+      return;
+    }
+    if(mode === "local"){
+      try{ localStorage.setItem(key, str); }
+      catch(e){
+        if(!warnedFallback){
+          warnedFallback = true;
+          showToast("Saving for this session only — browser storage is full or blocked.");
+        }
+      }
+      return;
+    }
+    try{
+      await window.storage.set(key, str, false);
+    }catch(e){
+      if(!warnedFallback){
+        warnedFallback = true;
+        showToast("Saving for this session only — open Kindling from claude.ai to keep data between visits.");
+      }
+    }
+  }
+
+  async function rawGetJSON(key, fallback){
+    try{
+      const raw = await rawGetString(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(e){ return fallback; }
+  }
+  async function rawSetJSON(key, val){
+    await rawSetString(key, JSON.stringify(val));
+  }
+
+  async function rawDeleteKey(key){
+    const mode = await checkStorage();
+    delete memStore[key];
+    if(mode === "local"){ try{ localStorage.removeItem(key); }catch(e){} }
+    else if(mode === "claude"){ try{ await window.storage.delete(key, false); }catch(e){} }
+  }
+
+  /* ---------------- profile-scoped, optionally-encrypted storage ----------------
+     Each profile's data lives under its own key. If the active profile has a
+     PIN, the value stored is {iv, ciphertext} (AES-GCM) and activeCryptoKey
+     (set only after a successful unlock, held only in memory) is required to
+     read or write it — never persisted anywhere. Without a PIN, the profile's
+     data is stored as plain JSON, same as before profiles existed. */
+  function profileStorageKey(field){
+    const id = activeProfile ? activeProfile.id : "default";
+    return "kindling:profile:" + id + ":" + field;
+  }
+
+  async function getJSON(field, fallback){
+    const key = profileStorageKey(field);
+    const needsEncryption = !!(activeProfile && activeProfile.hasPin);
+    if(needsEncryption){
+      if(!activeCryptoKey) return fallback; // locked or wrong PIN — never expose raw ciphertext
+      try{
+        const blob = await rawGetJSON(key, null);
+        if(!blob) return fallback;
+        return await decryptJSON(activeCryptoKey, blob);
+      }catch(e){
+        console.error("[Kindling] decrypt failed for " + field + ":", e);
+        return fallback;
+      }
+    }
+    return rawGetJSON(key, fallback);
+  }
+
+  async function setJSON(field, val){
+    const key = profileStorageKey(field);
+    const needsEncryption = !!(activeProfile && activeProfile.hasPin);
+    if(needsEncryption){
+      if(!activeCryptoKey){
+        console.error("[Kindling] refusing to write " + field + " — profile is locked");
+        return; // never silently write plaintext for a PIN profile that isn't unlocked
+      }
+      try{
+        const blob = await encryptJSON(activeCryptoKey, val);
+        await rawSetJSON(key, blob);
+      }catch(e){
+        console.error("[Kindling] encrypt failed for " + field + ":", e);
+      }
+      return;
+    }
+    await rawSetJSON(key, val);
+  }
+
+  /* ---------------- crypto (PIN-based profile encryption) ---------------- */
+  function bytesToB64(bytes){
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+  function b64ToBytes(str){
+    const bin = atob(str);
+    const bytes = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  async function deriveKeyFromPin(pin, saltB64){
+    const salt = b64ToBytes(saltB64);
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name:"PBKDF2", salt, iterations:150000, hash:"SHA-256" },
+      keyMaterial,
+      { name:"AES-GCM", length:256 },
+      false,
+      ["encrypt","decrypt"]
+    );
+  }
+
+  async function encryptJSON(key, obj){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const enc = new TextEncoder();
+    const data = enc.encode(JSON.stringify(obj));
+    const ciphertext = await crypto.subtle.encrypt({ name:"AES-GCM", iv }, key, data);
+    return { iv: bytesToB64(iv), ciphertext: bytesToB64(new Uint8Array(ciphertext)) };
+  }
+
+  async function decryptJSON(key, blob){
+    const iv = b64ToBytes(blob.iv);
+    const ciphertext = b64ToBytes(blob.ciphertext);
+    const plainBuf = await crypto.subtle.decrypt({ name:"AES-GCM", iv }, key, ciphertext);
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  function makeId(){
+    return "p-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
+  }
+  function randomSaltB64(){
+    return bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+  }
+
+  const SEED_SPARKS = [
+    { id:"seed-1", text:"The obstacle you keep walking around is usually the one worth walking through.", source:"Kindling", category:"seed" },
+    { id:"seed-2", text:"What you resist quietly, you carry loudly.", source:"Kindling", category:"seed" },
+    { id:"seed-3", text:"Stillness isn't the absence of thought — it's the space where you finally notice one.", source:"Kindling", category:"seed" },
+    { id:"seed-4", text:"You don't need the whole path lit. Just enough for the next step.", source:"Kindling", category:"seed" },
+    { id:"seed-5", text:"Most of what unsettles you today will be unremarkable in a year. Let that shrink it.", source:"Kindling", category:"seed" },
+    { id:"seed-6", text:"Devotion isn't a feeling that stays constant — it's a choice you keep making after the feeling leaves.", source:"Kindling", category:"seed" }
+  ];
+
+  let state = { sparks: [], entries: [], meta: {} };
+  let currentSpark = null;
+
+  /* ---------------- profiles ---------------- */
+  let profiles = [];          // [{id, name, hasPin, salt}] — metadata only, never sensitive content
+  let activeProfile = null;   // the profile object currently loaded
+  let activeCryptoKey = null; // CryptoKey in memory only, never persisted; null = no PIN on this profile
+  let eventsBound = false;    // bindEvents() must only ever run once, even across profile switches
+
+  async function loadProfiles(){
+    return await rawGetJSON("kindling:profiles", []);
+  }
+  async function persistProfiles(list){
+    profiles = list;
+    await rawSetJSON("kindling:profiles", list);
+  }
+
+  /* Existing users from before profiles existed: their data is sitting under
+     the old flat keys. Move it into a single default "Me" profile, once,
+     with no action required from them and no data loss. */
+  async function migrateLegacyIfNeeded(){
+    const existing = await rawGetJSON("kindling:profiles", null);
+    if(existing) return; // profiles already set up, nothing to do
+
+    const legacySparks = await rawGetJSON("kindling:sparks", null);
+    const legacyEntries = await rawGetJSON("kindling:entries", null);
+    const legacyMeta = await rawGetJSON("kindling:meta", null);
+    if(!legacySparks && !legacyEntries) return; // fresh install, nothing to migrate
+
+    const id = "default";
+    const profile = { id, name:"Me", hasPin:false, salt:null };
+    await rawSetJSON("kindling:profile:" + id + ":" + K_SPARKS, legacySparks || []);
+    await rawSetJSON("kindling:profile:" + id + ":" + K_ENTRIES, legacyEntries || []);
+    await rawSetJSON("kindling:profile:" + id + ":" + K_META, legacyMeta || {});
+    await persistProfiles([profile]);
+    await rawSetString("kindling:activeProfileId", id);
+    await rawDeleteKey("kindling:sparks");
+    await rawDeleteKey("kindling:entries");
+    await rawDeleteKey("kindling:meta");
+  }
+
+  async function createProfile(name, pin){
+    const trimmedName = (name || "").trim() || "Untitled";
+    const hasPin = !!(pin && pin.trim());
+    const profile = { id: makeId(), name: trimmedName, hasPin, salt: hasPin ? randomSaltB64() : null };
+    if(hasPin){
+      // Seed an initial encrypted blob so a later unlock attempt has
+      // something real to verify the PIN against.
+      const key = await deriveKeyFromPin(pin.trim(), profile.salt);
+      const emptyMeta = await encryptJSON(key, {});
+      const emptySparks = await encryptJSON(key, SEED_SPARKS.slice());
+      const emptyEntries = await encryptJSON(key, []);
+      await rawSetJSON("kindling:profile:" + profile.id + ":" + K_META, emptyMeta);
+      await rawSetJSON("kindling:profile:" + profile.id + ":" + K_SPARKS, emptySparks);
+      await rawSetJSON("kindling:profile:" + profile.id + ":" + K_ENTRIES, emptyEntries);
+    }else{
+      await rawSetJSON("kindling:profile:" + profile.id + ":" + K_META, {});
+      await rawSetJSON("kindling:profile:" + profile.id + ":" + K_SPARKS, SEED_SPARKS.slice());
+      await rawSetJSON("kindling:profile:" + profile.id + ":" + K_ENTRIES, []);
+    }
+    const list = profiles.concat([profile]);
+    await persistProfiles(list);
+    return profile;
+  }
+
+  /* Attempts to unlock a PIN profile. Returns true/false — never throws,
+     so callers can just check the result and show an inline error. */
+  async function tryUnlock(profile, pin){
+    try{
+      const key = await deriveKeyFromPin(pin, profile.salt);
+      // decrypting "meta" doubles as the correctness check: AES-GCM's
+      // built-in auth tag makes a wrong key fail here, not return garbage.
+      const blob = await rawGetJSON("kindling:profile:" + profile.id + ":" + K_META, null);
+      if(blob) await decryptJSON(key, blob);
+      activeCryptoKey = key;
+      return true;
+    }catch(e){
+      activeCryptoKey = null;
+      return false;
+    }
+  }
+
+  async function selectProfile(profile){
+    activeProfile = profile;
+    activeCryptoKey = null;
+    await rawSetString("kindling:activeProfileId", profile.id);
+  }
+
+  function lockActiveProfile(){
+    activeProfile = null;
+    activeCryptoKey = null;
+    state = { sparks: [], entries: [], meta: {} };
+    currentSpark = null;
+  }
+
+  /* ---------------- profile gate (create / pick / unlock) ---------------- */
+  function showGate(){ document.getElementById("gateOverlay").classList.add("active"); }
+  function hideGate(){ document.getElementById("gateOverlay").classList.remove("active"); }
+
+  function initials(name){
+    return (name||"?").trim().slice(0,1).toUpperCase() || "?";
+  }
+
+  function renderGatePicker(){
+    const card = document.getElementById("gateCard");
+    const rows = profiles.map(p => `
+      <button class="profile-row" data-pick="${p.id}">
+        <div class="profile-avatar">${escapeHtml(initials(p.name))}</div>
+        <div style="flex:1;">
+          <div class="profile-name">${escapeHtml(p.name)}</div>
+          <div class="profile-meta">${p.hasPin ? "PIN protected" : "No PIN"}</div>
+        </div>
+      </button>`).join("");
+    card.innerHTML = `
+      <div class="gate-title">Who's journaling?</div>
+      <div class="gate-sub">Each profile's sparks and reflections are kept separate. PIN-protected profiles are encrypted — without the PIN, no one (including this app) can read them.</div>
+      ${rows}
+      <button class="btn btn-outline btn-block" id="gateAddProfileBtn" style="margin-top:6px;">+ Add profile</button>
+    `;
+    card.querySelectorAll("[data-pick]").forEach(btn=>{
+      btn.addEventListener("click", () => onProfilePicked(profiles.find(p => p.id === btn.dataset.pick)));
+    });
+    document.getElementById("gateAddProfileBtn").addEventListener("click", () => renderGateNewProfile(false));
+  }
+
+  function renderGateLock(profile){
+    const card = document.getElementById("gateCard");
+    card.innerHTML = `
+      <div class="profile-avatar" style="width:56px;height:56px;font-size:20px;margin:0 auto 14px;">${escapeHtml(initials(profile.name))}</div>
+      <div class="gate-title">${escapeHtml(profile.name)}</div>
+      <div class="gate-sub">Enter your PIN to unlock this profile.</div>
+      <input type="password" inputmode="numeric" id="gatePin" placeholder="PIN" autofocus />
+      <div class="gate-error" id="gateError"></div>
+      <div class="sheet-actions" style="margin-top:14px;">
+        <button class="btn btn-outline" id="gateBackBtn">Switch profile</button>
+        <button class="btn btn-primary btn-block" id="gateUnlockBtn">Unlock</button>
+      </div>
+    `;
+    const submit = async () => {
+      const pin = document.getElementById("gatePin").value;
+      if(!pin){ document.getElementById("gateError").textContent = "Enter your PIN."; return; }
+      await selectProfile(profile); // must run BEFORE tryUnlock — it resets activeCryptoKey,
+                                     // which would otherwise wipe out the key tryUnlock just set
+      const ok = await tryUnlock(profile, pin);
+      if(!ok){ document.getElementById("gateError").textContent = "Wrong PIN — try again."; return; }
+      await onUnlocked();
+    };
+    document.getElementById("gateUnlockBtn").addEventListener("click", submit);
+    document.getElementById("gatePin").addEventListener("keydown", (e) => { if(e.key === "Enter") submit(); });
+    document.getElementById("gateBackBtn").addEventListener("click", () => renderGatePicker());
+  }
+
+  function renderGateNewProfile(isFirst){
+    const card = document.getElementById("gateCard");
+    card.innerHTML = `
+      <div class="gate-title">${isFirst ? "Welcome to Kindling" : "New profile"}</div>
+      <div class="gate-sub">${isFirst ? "Set up your first profile. Add a PIN if you'll be sharing this device with someone else and want your reflections kept private from them." : "Add a PIN if this device is shared and you want this profile kept private from others using it."}</div>
+      <label for="gateName">Name</label>
+      <input type="text" id="gateName" placeholder="e.g. Rakesh" />
+      <label for="gateNewPin">PIN <span style="font-weight:400;">(optional)</span></label>
+      <input type="password" inputmode="numeric" id="gateNewPin" placeholder="Leave blank for no PIN" />
+      <label for="gateNewPinConfirm" id="gateConfirmLabel" style="display:none;">Confirm PIN</label>
+      <input type="password" inputmode="numeric" id="gateNewPinConfirm" placeholder="Confirm PIN" style="display:none;" />
+      <div class="gate-error" id="gateError"></div>
+      <div class="sheet-actions" style="margin-top:14px;">
+        ${isFirst ? "" : '<button class="btn btn-outline" id="gateBackBtn">Back</button>'}
+        <button class="btn btn-primary btn-block" id="gateCreateBtn">Create profile</button>
+      </div>
+    `;
+    const pinField = document.getElementById("gateNewPin");
+    const confirmField = document.getElementById("gateNewPinConfirm");
+    const confirmLabel = document.getElementById("gateConfirmLabel");
+    pinField.addEventListener("input", () => {
+      const show = pinField.value.length > 0;
+      confirmField.style.display = show ? "block" : "none";
+      confirmLabel.style.display = show ? "block" : "none";
+    });
+    document.getElementById("gateCreateBtn").addEventListener("click", async () => {
+      const name = document.getElementById("gateName").value.trim();
+      const pin = pinField.value;
+      const pinConfirm = confirmField.value;
+      if(!name){ document.getElementById("gateError").textContent = "Give this profile a name."; return; }
+      if(pin && pin.length < 4){ document.getElementById("gateError").textContent = "PIN should be at least 4 characters."; return; }
+      if(pin && pin !== pinConfirm){ document.getElementById("gateError").textContent = "PINs don't match."; return; }
+      const profile = await createProfile(name, pin);
+      await selectProfile(profile);
+      if(pin) await tryUnlock(profile, pin); // sets activeCryptoKey for immediate use
+      await onUnlocked();
+    });
+    if(!isFirst){
+      document.getElementById("gateBackBtn").addEventListener("click", () => renderGatePicker());
+    }
+  }
+
+  async function onProfilePicked(profile){
+    if(!profile) return;
+    if(profile.hasPin){
+      renderGateLock(profile);
+    }else{
+      await selectProfile(profile);
+      await onUnlocked();
+    }
+  }
+
+  /* Called once a profile is confirmed accessible (no PIN, or correct PIN
+     entered). Loads that profile's data and renders the app; binds all
+     buttons only the very first time this ever happens in the session. */
+  async function onUnlocked(){
+    hideGate();
+    await loadProfileDataAndRender();
+    if(!eventsBound){
+      try{ bindEvents(); eventsBound = true; }
+      catch(e){
+        console.error("[Kindling] bindEvents failed:", e);
+        showFatalError("Some buttons may not respond — reload the app. (" + (e.message||"unknown error") + ")");
+      }
+      try{ handleShareTarget(); }
+      catch(e){ console.error("[Kindling] handleShareTarget failed:", e); }
+    }
+  }
+
+  /* ---------------- theme ---------------- */
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
+    const icon = document.getElementById("themeIcon");
+    if(icon){
+      icon.innerHTML = theme === "dark"
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'                          // moon
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'; // sun
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if(metaTheme) metaTheme.setAttribute("content", theme === "dark" ? "#161310" : "#ECE4D3");
+  }
+
+  async function toggleTheme(){
+    const current = state.meta.theme === "dark" ? "dark" : "light";
+    const next = current === "dark" ? "light" : "dark";
+    state.meta.theme = next;
+    applyTheme(next);
+    await setJSON(K_META, state.meta);
+  }
+
+  /* ---------------- load + render current profile's data ---------------- */
+  async function loadProfileDataAndRender(){
+    try{
+      const [sparks, entries, meta] = await Promise.all([
+        getJSON(K_SPARKS, null),
+        getJSON(K_ENTRIES, []),
+        getJSON(K_META, {})
+      ]);
+      state.sparks = sparks && sparks.length ? sparks : SEED_SPARKS.slice();
+      if(!sparks || !sparks.length){ await setJSON(K_SPARKS, state.sparks); }
+      state.entries = entries || [];
+      state.meta = meta || {};
+    }catch(e){
+      console.error("[Kindling] state load failed, using defaults:", e);
+      state.sparks = SEED_SPARKS.slice();
+    }
+
+    try{
+      const preferred = state.meta.theme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(preferred);
+    }catch(e){
+      console.error("[Kindling] applyTheme failed:", e);
+    }
+
+    const profileNameEl = document.getElementById("activeProfileName");
+    if(profileNameEl) profileNameEl.textContent = activeProfile ? activeProfile.name : "";
+
+    // Each render step is isolated: a failure in one must never stop the others.
+    const steps = [
+      ["pickTodaySpark", () => pickTodaySpark()],
+      ["renderHeroScene", () => renderHeroScene()],
+      ["renderToday", () => renderToday()],
+      ["renderJournal", () => renderJournal()],
+      ["renderLibrary", () => renderLibrary()]
+    ];
+    for(const [name, fn] of steps){
+      try{ fn(); }
+      catch(e){ console.error("[Kindling] " + name + " failed:", e); }
+    }
+  }
+
+  /* ---------------- init ---------------- */
+  async function init(){
+    try{
+      await migrateLegacyIfNeeded();
+    }catch(e){
+      console.error("[Kindling] migration failed:", e);
+    }
+
+    profiles = await loadProfiles();
+
+    if(!profiles.length){
+      showGate();
+      renderGateNewProfile(true);
+      return; // app stays gated until the first profile is created
+    }
+
+    const activeId = await rawGetString("kindling:activeProfileId");
+    const target = profiles.find(p => p.id === activeId) || profiles[0];
+
+    if(target.hasPin){
+      showGate();
+      renderGateLock(target);
+      return; // app stays gated until the correct PIN is entered
+    }
+
+    await selectProfile(target);
+    hideGate();
+    await onUnlocked();
+  }
+
+  /* ---------------- Web Share Target ----------------
+     When Kindling is installed to the home screen, the OS lets other apps
+     "Share to Kindling" directly. Android/Chrome opens this page with the
+     shared content as query params (declared in manifest.json's
+     share_target — GET-only, since a static site has no server to handle
+     a POST). This is Android/Chrome-only; iOS Safari doesn't support the
+     Web Share Target API at all as of this writing. */
+  function handleShareTarget(){
+    const params = new URLSearchParams(location.search);
+    const title = (params.get("title") || "").trim();
+    const text = (params.get("text") || "").trim();
+    const url = (params.get("url") || "").trim();
+    if(!title && !text && !url) return; // normal load, nothing shared in
+
+    let combined = "";
+    if(title) combined += title;
+    if(text) combined += (combined ? "\n\n" : "") + text;
+    if(url && !combined.includes(url)) combined += (combined ? "\n" : "") + url;
+
+    const addText = document.getElementById("addText");
+    const addSource = document.getElementById("addSource");
+    if(addText) addText.value = combined;
+    if(addSource && url){
+      try{ addSource.value = new URL(url).hostname.replace(/^www\./,""); }
+      catch(e){ /* not a valid URL, leave source blank for the person to fill in */ }
+    }
+
+    showView("add");
+    showToast("Shared in — review it below, then save as a spark.");
+
+    // clean the query string so a refresh doesn't re-trigger this
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+
+  function showFatalError(msg){
+    const bar = document.createElement("div");
+    bar.style.cssText = "position:fixed; top:0; left:0; right:0; background:#7A2E2E; color:#fff; font-size:12.5px; padding:10px 16px; z-index:50; text-align:center;";
+    bar.textContent = msg;
+    document.body.appendChild(bar);
+  }
+
+  /* ---------------- today's spark selection ---------------- */
+  function pickTodaySpark(forceNew){
+    if(!state.sparks || !state.sparks.length){ state.sparks = SEED_SPARKS.slice(); }
+    const todayKey = new Date().toDateString();
+    if(!forceNew && state.meta.lastDate === todayKey && state.meta.lastSparkId){
+      const found = state.sparks.find(s => s.id === state.meta.lastSparkId);
+      if(found){ currentSpark = found; return; }
+    }
+    const shown = new Set(state.meta.shownIds || []);
+    let pool = state.sparks.filter(s => !shown.has(s.id));
+    if(!pool.length){ pool = state.sparks.slice(); shown.clear(); }
+    currentSpark = pool[Math.floor(Math.random() * pool.length)];
+    shown.add(currentSpark.id);
+    state.meta.shownIds = Array.from(shown);
+    state.meta.lastDate = todayKey;
+    state.meta.lastSparkId = currentSpark.id;
+
+    const last = state.meta.lastOpenDate;
+    if(last !== todayKey){
+      const y = new Date(); y.setDate(y.getDate()-1);
+      state.meta.streak = (last === y.toDateString()) ? (state.meta.streak||0) + 1 : 1;
+      state.meta.lastOpenDate = todayKey;
+    }
+    setJSON(K_META, state.meta);
+  }
+
+  /* ---------------- hero mountain scene (time-of-day driven) ---------------- */
+  function renderHeroScene(){
+    const hour = new Date().getHours();
+    let palette, label;
+    if(hour < 6){ palette = ["#20263A","#2E3B52","#485A72"]; label="Night spark"; }
+    else if(hour < 11){ palette = ["#C97956","#D99A6B","#E8C08C"]; label="Morning spark"; }
+    else if(hour < 17){ palette = ["#6B8C8D","#8FA9A2","#C9CBAE"]; label="Midday spark"; }
+    else if(hour < 20){ palette = ["#7A4B57","#B06B57","#D99B6C"]; label="Evening spark"; }
+    else { palette = ["#26314A","#3D4F63","#5E7C7E"]; label="Night spark"; }
+
+    document.getElementById("heroTime").textContent = label;
+    const sunY = hour < 6 || hour >= 20 ? 40 : 40 + Math.sin((Math.min(Math.max(hour,6),20)-6)/14*Math.PI) * -1 * 0; // kept simple
+    const orbY = 60 + (1 - Math.sin(((Math.min(Math.max(hour,5),21)-5)/16)*Math.PI)) * 140;
+    const orbX = 80 + ((hour%24)/24)*260;
+    const isNight = hour < 6 || hour >= 20;
+
+    const svg = document.getElementById("heroSvg");
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${palette[0]}"/>
+          <stop offset="55%" stop-color="${palette[1]}"/>
+          <stop offset="100%" stop-color="${palette[2]}"/>
+        </linearGradient>
+        <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${palette[1]}" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="${palette[2]}" stop-opacity="0.55"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="360" fill="url(#skyGrad)"/>
+      <circle cx="${orbX}" cy="${orbY}" r="${isNight?16:26}" fill="${isNight?'#F4EFDD':'#FDF3E1'}" opacity="${isNight?0.85:0.9}"/>
+      <circle cx="${orbX}" cy="${orbY}" r="${isNight?30:46}" fill="${isNight?'#F4EFDD':'#FDF3E1'}" opacity="0.18"/>
+      <path d="M0 230 L60 160 L110 210 L170 120 L230 205 L290 150 L340 215 L400 190 L400 360 L0 360 Z" fill="url(#mtnFar)"/>
+      <path d="M0 280 L70 210 L140 260 L210 190 L260 250 L320 205 L400 250 L400 360 L0 360 Z" fill="${palette[2]}" opacity="0.9"/>
+      <path d="M0 320 L90 275 L180 315 L260 270 L340 310 L400 285 L400 360 L0 360 Z" fill="${palette[2]}"/>
+      <rect x="0" y="300" width="400" height="60" fill="${palette[2]}" opacity="0.35"/>
+    `;
+  }
+
+  /* ---------------- today view ---------------- */
+  function renderToday(){
+    document.getElementById("heroQuote").textContent = "“" + currentSpark.text + "”";
+    document.getElementById("heroSource").textContent = currentSpark.source ? "— " + currentSpark.source : "";
+    document.getElementById("statSparks").textContent = state.sparks.length;
+    document.getElementById("statEntries").textContent = state.entries.length;
+    document.getElementById("statStreak").textContent = state.meta.streak || 0;
+  }
+
+  const EXPAND_TEMPLATES = [
+    "What's underneath that — what are you not saying yet?",
+    "Give one concrete moment from your own life that shows this.",
+    "What would you tell a friend going through the same thing?",
+    "What's the feeling under those words, in one sentence?",
+    "If you let yourself keep going for two more sentences, where does it lead?",
+    "What's the part of this you'd rather skip past?"
+  ];
+
+  function templateExpand(spark, text){
+    let seed = text.length;
+    for(let i=0;i<spark.id.length;i++) seed += spark.id.charCodeAt(i);
+    return EXPAND_TEMPLATES[seed % EXPAND_TEMPLATES.length];
+  }
+
+  /* generate a short follow-up that pushes the CURRENT draft further */
+  async function generateExpandPrompt(spark, text){
+    try{
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          model:"claude-sonnet-4-6",
+          max_tokens:1000,
+          messages:[{ role:"user", content:
+            `A person is journaling about this spark: "${spark.text}".\n`+
+            `So far they've written: "${text}"\n\n`+
+            `Write exactly one short, warm, specific follow-up question (under 22 words) that helps them go deeper or more concrete with what they ALREADY wrote — `+
+            `don't repeat the original prompt, don't summarize their writing back to them. Respond with ONLY the question.`
+          }]
+        })
+      });
+      const data = await res.json();
+      const out = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join(" ").trim();
+      if(out && out.length < 220) return out.replace(/^["“]|["”]$/g,"");
+      throw new Error("empty");
+    }catch(e){
+      return templateExpand(spark, text);
+    }
+  }
+
+  async function handleExpand(){
+    const text = document.getElementById("reflectText").value.trim();
+    if(!text) return showToast("Write a sentence or two first, then I'll help you go further.");
+    const btn = document.getElementById("expandBtn");
+    const label = document.getElementById("expandLabel");
+    btn.disabled = true; label.innerHTML = '<span class="spinner" style="border-color:var(--spinner-track); border-top-color:var(--ink);"></span> Thinking…';
+    const followup = await generateExpandPrompt(currentSpark, text);
+    const fEl = document.getElementById("followupText");
+    fEl.textContent = followup;
+    fEl.style.display = "block";
+    btn.disabled = false; label.textContent = "Expand again";
+  }
+
+  /* ---------------- reflect sheet ---------------- */
+  function openReflect(){
+    document.getElementById("sheetBackdrop").classList.add("active");
+    document.getElementById("reflectSheet").classList.add("active");
+    document.getElementById("promptText").textContent = "“" + currentSpark.text + "”" + (currentSpark.source ? " — " + currentSpark.source : "");
+    document.getElementById("promptText").dataset.prompt = currentSpark.text;
+    document.getElementById("reflectText").value = "";
+    const fEl = document.getElementById("followupText");
+    fEl.style.display = "none"; fEl.textContent = "";
+    document.getElementById("expandLabel").textContent = "Help me expand on this";
+    document.getElementById("reflectText").focus();
+  }
+  function closeReflect(){
+    document.getElementById("sheetBackdrop").classList.remove("active");
+    document.getElementById("reflectSheet").classList.remove("active");
+  }
+  async function saveEntry(){
+    const text = document.getElementById("reflectText").value.trim();
+    if(!text) return showToast("Write a little first — even one line.");
+    const entry = {
+      id: "e-" + Date.now(),
+      sparkId: currentSpark.id,
+      sparkText: currentSpark.text,
+      prompt: document.getElementById("promptText").dataset.prompt || "",
+      reflection: text,
+      date: new Date().toISOString()
+    };
+    state.entries.unshift(entry);
+    await setJSON(K_ENTRIES, state.entries);
+    renderToday(); renderJournal();
+    closeReflect();
+    showToast("Reflection saved.");
+  }
+
+  /* ---------------- journal list ---------------- */
+  function renderJournal(){
+    const el = document.getElementById("entryList");
+    if(!state.entries.length){
+      el.innerHTML = `<div class="empty">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <div>Nothing written yet.<br/>Reflect on today's spark to begin.</div>
+      </div>`;
+      return;
+    }
+    el.innerHTML = state.entries.map(e => {
+      const d = new Date(e.date);
+      const dateStr = d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+      const already = e.turnedIntoSpark ? `<span style="font-size:11px; color:var(--moss); font-weight:600;">✓ spark</span>` :
+        `<button class="entry-del" data-spark-id="${e.id}" style="float:none; margin-right:12px; color:var(--moss);">make a spark</button>`;
+      return `<div class="entry">
+        <button class="entry-del" data-id="${e.id}">delete</button>
+        <div class="entry-date">${dateStr}</div>
+        <div class="entry-spark">“${escapeHtml(e.sparkText)}”</div>
+        <div class="entry-body">${escapeHtml(e.reflection)}</div>
+        <div style="margin-top:10px;">${already}</div>
+      </div>`;
+    }).join("");
+    el.querySelectorAll(".entry-del[data-id]").forEach(btn=>{
+      btn.addEventListener("click", async ()=>{
+        state.entries = state.entries.filter(e=>e.id !== btn.dataset.id);
+        await setJSON(K_ENTRIES, state.entries);
+        renderJournal(); renderToday();
+      });
+    });
+    el.querySelectorAll("[data-spark-id]").forEach(btn=>{
+      btn.addEventListener("click", ()=> turnEntryIntoSpark(btn.dataset.sparkId));
+    });
+  }
+
+  async function turnEntryIntoSpark(entryId){
+    const entry = state.entries.find(e => e.id === entryId);
+    if(!entry) return;
+    let text = entry.reflection.trim();
+    if(text.length > 220) text = text.slice(0,217).trim() + "…";
+    state.sparks.unshift({ id:"me-"+Date.now(), text, source:"My reflection", category:"me" });
+    entry.turnedIntoSpark = true;
+    await Promise.all([ setJSON(K_SPARKS, state.sparks), setJSON(K_ENTRIES, state.entries) ]);
+    renderJournal(); renderToday(); renderLibrary();
+    showToast("Added to your sparks — it can come back around as a prompt.");
+  }
+
+  /* ---------------- add spark ---------------- */
+  async function saveSparkLocal(){
+    const text = document.getElementById("addText").value.trim();
+    const source = document.getElementById("addSource").value.trim() || "Me";
+    if(!text) return showToast("Add a line first.");
+    const spark = { id:"u-"+Date.now(), text, source, category:"me" };
+    state.sparks.unshift(spark);
+    await setJSON(K_SPARKS, state.sparks);
+    document.getElementById("addText").value = "";
+    document.getElementById("addSource").value = "";
+    renderToday(); renderLibrary();
+    showToast("Spark saved.");
+    return spark;
+  }
+
+  /* ---------------- import (manual paste-in, bypasses live Drive call) ---------------- */
+
+  /* Parses a Kindle "My Clippings.txt" export. Entries are separated by a
+     line of ==========. Each entry looks like:
+       Book Title (Author Name)
+       - Your Highlight on page 12 | Location 123-125 | Added on ...
+       (blank line)
+       The highlighted text itself
+     Bookmarks (no highlight text) and duplicate highlights are skipped. */
+  function parseKindleClippings(raw){
+    const blocks = raw.split(/^=+\s*$/m).map(b=>b.trim()).filter(Boolean);
+    const results = [];
+    const seen = new Set();
+    blocks.forEach(block=>{
+      const lines = block.split("\n").map(l=>l.replace(/\r/g,"")).filter(l=>l.trim().length);
+      if(lines.length < 2) return;
+      const titleLine = lines[0].trim();
+      const metaLine = lines[1] || "";
+      if(/your bookmark/i.test(metaLine)) return; // bookmarks have no text
+      const bodyLines = lines.slice(2);
+      const text = bodyLines.join(" ").trim();
+      if(!text) return;
+      const m = titleLine.match(/^(.*)\(([^()]+)\)\s*$/);
+      const source = m ? m[1].trim() : titleLine;
+      const dedupeKey = text.slice(0,80);
+      if(seen.has(dedupeKey)) return;
+      seen.add(dedupeKey);
+      const category = /your note/i.test(metaLine) ? "me" : "books";
+      results.push({ text, source, category });
+    });
+    return results;
+  }
+
+  async function importSparks(){
+    const raw = document.getElementById("importText").value;
+    if(!raw.trim()) return showToast("Paste at least one line first.");
+
+    let items = [];
+    if(/^=+\s*$/m.test(raw)){
+      // looks like a Kindle My Clippings.txt export
+      items = parseKindleClippings(raw);
+      if(!items.length) return showToast("Couldn't find any highlights in that — check it's a Kindle My Clippings.txt export.");
+    }else{
+      const lines = raw.split("\n").map(l=>l.trim()).filter(Boolean);
+      items = lines.map(line=>{
+        const parts = line.split("|").map(p=>p.trim());
+        return { text: parts[0], source: parts[1] || "Imported", category: parts[2] || "books" };
+      }).filter(i=>i.text);
+    }
+
+    let added = 0, skipped = 0;
+    items.forEach(item=>{
+      const exists = state.sparks.some(s => s.text === item.text);
+      if(exists){ skipped++; return; }
+      state.sparks.push({ id:"imp-"+Date.now()+"-"+added, text:item.text, source:item.source, category:item.category });
+      added++;
+    });
+    await setJSON(K_SPARKS, state.sparks);
+    document.getElementById("importText").value = "";
+    renderToday(); renderLibrary();
+    const parts = [];
+    if(added) parts.push(`imported ${added} new spark${added>1?'s':''}`);
+    if(skipped) parts.push(`skipped ${skipped} already in your library`);
+    showToast(parts.length ? parts.join(", ") + "." : "Nothing to import.");
+  }
+
+  /* ---------------- library ---------------- */
+  let libFilter = "all";
+  function renderLibrary(){
+    const chips = ["all","books","articles","me","seed"];
+    const chipRow = document.getElementById("chipRow");
+    chipRow.innerHTML = chips.map(c=>`<button class="chip ${c===libFilter?'active':''}" data-c="${c}">${c[0].toUpperCase()+c.slice(1)}</button>`).join("");
+    chipRow.querySelectorAll(".chip").forEach(ch=>{
+      ch.addEventListener("click", ()=>{ libFilter = ch.dataset.c; renderLibrary(); });
+    });
+    const dotColor = { books:"var(--mist-teal)", articles:"var(--ember)", me:"var(--moss)", seed:"var(--dawn-clay)" };
+    const list = state.sparks.filter(s => libFilter==="all" || s.category===libFilter);
+    const el = document.getElementById("libraryList");
+    el.innerHTML = list.length ? list.map(s=>`
+      <div class="spark-row">
+        <div class="spark-dot" style="background:${dotColor[s.category]||'var(--ink-soft)'}"></div>
+        <div style="flex:1;">
+          <div class="spark-txt">${escapeHtml(s.text)}</div>
+          <div class="spark-src">${escapeHtml(s.source||"")}</div>
+        </div>
+        <button class="entry-del" data-spark-del="${s.id}" style="float:none; flex:none;">delete</button>
+      </div>`).join("") : `<p class="muted" style="padding:20px 4px;">Nothing in this category yet.</p>`;
+    el.querySelectorAll("[data-spark-del]").forEach(btn=>{
+      armTwoTapConfirm(btn, "delete", "tap again to confirm", ()=> deleteSpark(btn.dataset.sparkDel));
+    });
+  }
+
+  /* In-app two-tap confirm — replaces window.confirm(), which is blocked
+     inside the sandboxed iframe artifacts run in and silently no-ops there. */
+  function armTwoTapConfirm(btn, restLabel, armedLabel, onConfirm){
+    btn.addEventListener("click", ()=>{
+      if(btn.dataset.armed === "1"){
+        clearTimeout(btn._armTimer);
+        btn.dataset.armed = "";
+        btn.textContent = restLabel;
+        onConfirm();
+      }else{
+        btn.dataset.armed = "1";
+        btn.textContent = armedLabel;
+        btn.style.color = "var(--dawn-clay-deep)";
+        btn.style.fontWeight = "700";
+        clearTimeout(btn._armTimer);
+        btn._armTimer = setTimeout(()=>{
+          btn.dataset.armed = "";
+          btn.textContent = restLabel;
+          btn.style.color = "";
+          btn.style.fontWeight = "";
+        }, 3000);
+      }
+    });
+  }
+
+  async function deleteSpark(sparkId){
+    const spark = state.sparks.find(s => s.id === sparkId);
+    if(!spark) return;
+    state.sparks = state.sparks.filter(s => s.id !== sparkId);
+    // if it was today's spark, pick a new one so the app doesn't reference a deleted spark
+    if(currentSpark && currentSpark.id === sparkId){
+      pickTodaySpark(true);
+      renderHeroScene();
+    }
+    await setJSON(K_SPARKS, state.sparks);
+    renderLibrary(); renderToday();
+    showToast("Spark deleted.");
+  }
+
+  /* ---------------- share / download (with real fallback chain) ----------------
+     Mobile browsers — especially installed home-screen PWAs — are inconsistent
+     about the classic <a download> trick. This tries the native share sheet
+     first (works well for actually getting a file off a phone), falls back to
+     the anchor-download approach, and if even that's blocked, opens the file
+     in a new tab so the person can save it manually. Every path ends in a
+     concrete outcome, never a silent no-op. */
+  async function shareOrDownload(filename, content, mimeType){
+    // 1. native share sheet, when available and the browser says it can
+    //    actually share a file of this type
+    try{
+      if(navigator.share && navigator.canShare){
+        const file = new File([content], filename, { type: mimeType });
+        if(navigator.canShare({ files: [file] })){
+          await navigator.share({ files: [file], title: filename });
+          return "shared";
+        }
+      }
+    }catch(shareErr){
+      if(shareErr && shareErr.name === "AbortError") return "cancelled"; // person closed the share sheet themselves
+      // otherwise fall through to download
+    }
+
+    // 2. classic anchor-download
+    try{
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      return "downloaded";
+    }catch(downloadErr){
+      // 3. last resort — open it in a new tab so it can be saved/shared manually
+      try{
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const opened = window.open(url, "_blank");
+        if(!opened) throw new Error("popup blocked");
+        return "opened";
+      }catch(openErr){
+        throw openErr;
+      }
+    }
+  }
+
+  function outcomeToast(outcome, noun){
+    if(outcome === "shared") return `Shared ${noun}.`;
+    if(outcome === "downloaded") return `Downloaded ${noun}.`;
+    if(outcome === "opened") return `Opened ${noun} in a new tab — save it from there.`;
+    if(outcome === "cancelled") return null; // person backed out of the share sheet; not an error, say nothing
+    return `Couldn't export ${noun}.`;
+  }
+
+  /* ---------------- full backup (sparks + entries) — for real cross-device sync ---------------- */
+  async function exportBackup(){
+    const payload = {
+      app: "kindling",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      sparks: state.sparks,
+      entries: state.entries
+    };
+    const json = JSON.stringify(payload, null, 2);
+    const dateStr = new Date().toISOString().slice(0,10);
+    try{
+      const outcome = await shareOrDownload(`kindling-backup-${dateStr}.json`, json, "application/json");
+      const msg = outcomeToast(outcome, `${state.sparks.length} sparks and ${state.entries.length} entries`);
+      if(msg) showToast(msg);
+    }catch(e){
+      console.error("[Kindling] exportBackup failed:", e);
+      showToast("Couldn't export the backup: " + (e.message || "unknown error"));
+    }
+  }
+
+  function mergeBackupData(data){
+    if(!data || typeof data !== "object") throw new Error("not a valid backup file");
+    const incomingSparks = Array.isArray(data.sparks) ? data.sparks : [];
+    const incomingEntries = Array.isArray(data.entries) ? data.entries : [];
+    if(!incomingSparks.length && !incomingEntries.length) throw new Error("backup has no sparks or entries");
+
+    let sparksAdded = 0, sparksSkipped = 0;
+    incomingSparks.forEach(s=>{
+      if(!s || typeof s.text !== "string" || !s.text.trim()) return;
+      const exists = state.sparks.some(existing => existing.text === s.text);
+      if(exists){ sparksSkipped++; return; }
+      state.sparks.push({
+        id: s.id || ("bk-" + Date.now() + "-" + sparksAdded),
+        text: s.text,
+        source: s.source || "Imported",
+        category: s.category || "books"
+      });
+      sparksAdded++;
+    });
+
+    let entriesAdded = 0, entriesSkipped = 0;
+    incomingEntries.forEach(e=>{
+      if(!e || typeof e.reflection !== "string" || !e.reflection.trim()) return;
+      const exists = state.entries.some(existing => existing.id === e.id);
+      if(exists){ entriesSkipped++; return; }
+      state.entries.push({
+        id: e.id || ("bke-" + Date.now() + "-" + entriesAdded),
+        sparkId: e.sparkId || "",
+        sparkText: e.sparkText || "",
+        prompt: e.prompt || "",
+        reflection: e.reflection,
+        date: e.date || new Date().toISOString(),
+        turnedIntoSpark: !!e.turnedIntoSpark
+      });
+      entriesAdded++;
+    });
+    // keep the journal in date order after merging entries from another device
+    state.entries.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    return { sparksAdded, sparksSkipped, entriesAdded, entriesSkipped };
+  }
+
+  function importBackupFile(){
+    document.getElementById("importBackupFile").click();
+  }
+
+  function handleBackupFileSelected(event){
+    const file = event.target.files && event.target.files[0];
+    event.target.value = ""; // allow re-selecting the same file later
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try{
+        const data = JSON.parse(reader.result);
+        const result = mergeBackupData(data);
+        await Promise.all([ setJSON(K_SPARKS, state.sparks), setJSON(K_ENTRIES, state.entries) ]);
+        renderToday(); renderJournal(); renderLibrary();
+        const parts = [];
+        if(result.sparksAdded) parts.push(`${result.sparksAdded} new spark${result.sparksAdded>1?'s':''}`);
+        if(result.entriesAdded) parts.push(`${result.entriesAdded} new entr${result.entriesAdded>1?'ies':'y'}`);
+        const skippedTotal = result.sparksSkipped + result.entriesSkipped;
+        let msg = parts.length ? "Imported " + parts.join(" and ") + "." : "Nothing new in that backup.";
+        if(skippedTotal) msg += ` (${skippedTotal} already on this device.)`;
+        showToast(msg);
+      }catch(e){
+        console.error("[Kindling] backup import failed:", e);
+        showToast("Couldn't read that file: " + (e.message || "invalid backup"));
+      }
+    };
+    reader.onerror = () => showToast("Couldn't read that file.");
+    reader.readAsText(file);
+  }
+
+  /* ---------------- journal export ---------------- */
+  function journalToMarkdown(entries){
+    const lines = ["# Kindling Journal", ""];
+    entries.slice().reverse().forEach(e=>{
+      const d = new Date(e.date);
+      lines.push(`## ${d.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}`);
+      lines.push(`*Spark: "${e.sparkText}"*`);
+      lines.push("");
+      lines.push(e.reflection);
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  async function downloadJournal(){
+    if(!state.entries.length) return showToast("Nothing to export yet.");
+    const md = journalToMarkdown(state.entries);
+    try{
+      const outcome = await shareOrDownload("kindling-journal.md", md, "text/markdown");
+      const msg = outcomeToast(outcome, "journal");
+      if(msg) showToast(msg);
+    }catch(e){
+      console.error("[Kindling] downloadJournal failed:", e);
+      showToast("Couldn't export the journal: " + (e.message || "unknown error"));
+    }
+  }
+
+  /* ---------------- nav / view switching ---------------- */
+  function showView(name){
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("view-"+name).classList.add("active");
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===name));
+  }
+
+  function showToast(msg, duration){
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._h);
+    showToast._h = setTimeout(()=>t.classList.remove("show"), duration || 2600);
+  }
+
+  function escapeHtml(s){
+    return (s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  /* ---------------- events ---------------- */
+  function bindEvents(){
+    function on(id, evt, handler){
+      const el = document.getElementById(id);
+      if(!el){ console.error("[Kindling] bindEvents: #" + id + " not found in DOM, skipping."); return; }
+      el.addEventListener(evt, (e)=>{
+        try{ handler(e); }
+        catch(err){ console.error("[Kindling] handler for #" + id + " threw:", err); }
+      });
+    }
+
+    document.querySelectorAll(".tab").forEach(t=>{
+      t.addEventListener("click", ()=>showView(t.dataset.view));
+    });
+    on("reflectBtn", "click", openReflect);
+    on("closeSheetBtn", "click", closeReflect);
+    on("sheetBackdrop", "click", closeReflect);
+    on("saveEntryBtn", "click", saveEntry);
+    on("expandBtn", "click", handleExpand);
+    on("exportBackupBtn", "click", exportBackup);
+    on("importBackupBtn", "click", importBackupFile);
+    on("importBackupFile", "change", handleBackupFileSelected);
+    on("downloadJournalBtn", "click", downloadJournal);
+    on("newSparkBtn", "click", ()=>{ pickTodaySpark(true); renderToday(); });
+    on("saveSparkBtn", "click", saveSparkLocal);
+    on("importBtn", "click", importSparks);
+    on("themeBtn", "click", toggleTheme);
+    on("profileBtn", "click", () => {
+      lockActiveProfile();
+      showGate();
+      renderGatePicker();
+    });
+    on("resetBtn", "click", async ()=>{
+      const btn = document.getElementById("resetBtn");
+      if(btn.dataset.armed === "1"){
+        clearTimeout(btn._armTimer);
+        btn.dataset.armed = "";
+        btn.style.background = "";
+        btn.style.borderColor = "";
+        state.sparks = SEED_SPARKS.slice();
+        state.entries = [];
+        state.meta = {};
+        await Promise.all([setJSON(K_SPARKS,state.sparks), setJSON(K_ENTRIES,state.entries), setJSON(K_META,state.meta)]);
+        pickTodaySpark(true);
+        renderHeroScene(); renderToday(); renderJournal(); renderLibrary();
+        showToast("Reset done.");
+      }else{
+        btn.dataset.armed = "1";
+        btn.style.background = "#7A2E2E";
+        btn.style.borderColor = "#7A2E2E";
+        btn.style.color = "#fff";
+        showToast("Tap again to erase everything on this device.");
+        clearTimeout(btn._armTimer);
+        btn._armTimer = setTimeout(()=>{
+          btn.dataset.armed = "";
+          btn.style.background = "";
+          btn.style.borderColor = "";
+          btn.style.color = "";
+        }, 3000);
+      }
+    });
+  }
+
+  init();
+
+  // Register the service worker for offline app-shell caching. Only makes
+  // sense once this is actually hosted (http/https) — silently skipped
+  // when running inside the artifact preview or opened as a local file.
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")){
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((e) => {
+        console.error("[Kindling] service worker registration failed:", e);
+      });
+    });
+  }
+})();
+</script>
+</body>
+</html>
